@@ -22,3 +22,8 @@ options = [
   { id = "b", text = "Line 8, when using name again" },
   { id = "c", text = "None, it compiles" },
 ]
+
+[stars]
+max = 2
+avoid = [".clone()", ".to_string()", ".to_owned()"]
+idiomatic_goal = "Solve it without making a second copy of the name."

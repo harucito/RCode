@@ -2,11 +2,14 @@
 
 export type Concept = "basics" | "ownership" | "borrowing" | "lifetimes" | "types";
 
+export type CaseKind = "fix" | "solve" | "recall";
+
 export interface CaseSummary {
   case_id: string;
-  kind: "fix" | "solve";
+  kind: CaseKind;
   title: string;
-  level: number;
+  /** `null` in `recall` cases. */
+  level: number | null;
   concept: Concept;
   difficulty: number;
   status: "locked" | "new" | "in_progress" | "solved";
@@ -22,9 +25,10 @@ export interface Profile {
 
 export interface CaseDetail {
   case_id: string;
-  kind: "fix" | "solve";
+  kind: CaseKind;
   title: string;
-  level: number;
+  /** `null` in `recall` cases. */
+  level: number | null;
   concept: Concept;
   difficulty: number;
   story: string;
@@ -73,6 +77,32 @@ export interface CheckResult {
     failed: number;
     first_failure: { input: string; expected: string; actual: string } | null;
   } | null;
+  stars: Stars | null;
+}
+
+export interface Stars {
+  earned: number;
+  max: number;
+  next_goal: string | null;
+}
+
+/** An error from the learner's own project, shown before saving it. */
+export interface CapturedError {
+  error_code: string;
+  message: string;
+  concept: Concept | null;
+  file: string;
+  line: number;
+  code: string;
+}
+
+export interface SavedError {
+  case_id: string;
+  error_code: string;
+  concept: Concept | null;
+  file: string;
+  saved_on: string;
+  due: boolean;
 }
 
 export interface ChatMessage {
@@ -106,8 +136,12 @@ export type ViewState =
       case: CaseDetail;
       rating_before: number;
       rating_after: number;
+      stars: Stars;
       next: string | null;
     }
+  | { view: "recalled"; case: CaseDetail; prediction: Prediction; message: string }
+  | { view: "capture"; error: CapturedError }
+  | { view: "my_errors"; errors: SavedError[] }
   | { view: "solution"; case: CaseDetail; code: string; explanation: string };
 
 /** What the learner did in the webview. */
@@ -121,4 +155,9 @@ export type UserAction =
   | { action: "hint" }
   | { action: "ask"; message: string }
   | { action: "show_solution" }
+  | { action: "improve" }
+  | { action: "save_error" }
+  | { action: "discard_error" }
+  | { action: "open_my_errors" }
+  | { action: "delete_error"; case_id: string }
   | { action: "retry_setup" };

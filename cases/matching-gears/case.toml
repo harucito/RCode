@@ -15,3 +15,9 @@ hints = [
   "Comparing every pair is too slow for 200000 gears. What could you remember from the ones you have already seen?",
   "A HashMap can store how many times each size has appeared.",
 ]
+
+[stars]
+max = 3
+avoid = []
+idiomatic_goal = "Solve every clippy warning."
+efficient_goal = "Go through the gears only once."

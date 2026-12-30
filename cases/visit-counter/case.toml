@@ -31,3 +31,6 @@ options = [
   { id = "b", text = "Line 3 cannot change visits" },
   { id = "c", text = "Nothing, it compiles" },
 ]
+
+[stars]
+max = 1

@@ -31,5 +31,6 @@
       "explanation": "The value moved into count on line 7, so it is no longer available on line 8."
     }
   ],
-  "tests": null
+  "tests": null,
+  "stars": null
 }

@@ -2,6 +2,12 @@
 
 Open source VSCodium extension that teaches Rust through compiler errors and Codeforces-style challenges. Learners start with the basics, predict what the compiler will say, fix the code, and climb in rating as the problems get harder.
 
+**What makes it different: a coach that learns from your own code.** Three ideas define rustCD. Protect them when priorities compete:
+
+1. **My errors.** The errors you hit in your own projects come back days later as practice.
+2. **Stars.** Compiling is the start, not the goal. Better solutions earn more stars.
+3. **From practice to a real contribution.** The top levels use errors that real open source projects had, and end with your first contribution.
+
 **Everything is local.** Each person has the cases, their progress, their rating and their own assistant on their computer. There is no server, account or online leaderboard.
 
 **Everything in this repository and in the app is in English:** interface, cases, code, commits, issues, pull requests and docs. Talk to your human in whatever language they use.
@@ -27,12 +33,13 @@ Shared: `protocol/`, `extension/shared/`, the config files in `extension/`, and 
 
 ## 2. How learning works
 
-### Two kinds of case
+### Three kinds of case
 
 | Kind | What the learner does | Solved when |
 |---|---|---|
 | `fix` | Repairs short code that does not compile | It compiles and its tests pass |
 | `solve` | Writes a program from a problem statement, as on Codeforces | Its output is correct for every test, within the time limit |
+| `recall` | Remembers an error saved from their own project | They say which error it was |
 
 **`fix` flow**
 
@@ -43,6 +50,36 @@ Shared: `protocol/`, `extension/shared/`, the config files in `extension/`, and 
 5. **Review.** The case returns after 1, 3, 7 and 14 days. A wrong prediction, or asking for the solution, sends it back to 1 day.
 
 **`solve` flow:** read the statement and examples, write the program, save to test it. There is no prediction, and solved cases do not come back for review.
+
+### Stars
+
+Solving a case earns the first star. The others reward writing good Rust, not only satisfying the compiler.
+
+| Star | Meaning | How it is checked |
+|---|---|---|
+| 1 | It works | The case is solved |
+| 2 | It is idiomatic: written the way experienced Rust programmers would | `cargo clippy` gives no warnings, and the code uses nothing in the case's `avoid` list, such as `.clone()` where borrowing is enough |
+| 3 | It is efficient | `solve` only: the largest test takes at most 3 times as long as `solution.rs` on the same computer. Anything under 100 ms passes |
+
+- Each case sets its maximum in `case.toml`. Give 3 stars only where efficiency makes a real difference.
+- After solving, show the goal of the next star, never the code. The learner can stop or improve the solution.
+- Check `avoid` on real code, not on comments or strings.
+- If clippy is not installed, say that the second star cannot be checked. Do not mark it as failed.
+- Stars never change the rating.
+
+### My errors
+
+1. An error appears in the learner's own project. An action next to it offers **Save this error**. Nothing is saved without that click.
+2. The engine stores a short copy: the error code, the message, and the function around it, up to 30 lines. The learner sees the copy before saving it.
+3. It comes back as a `recall` case after 1, 3, 7 and 14 days: the code is shown and the learner picks which error it had, from three options of similar errors.
+4. Then the original message and an explanation appear, with a case of the same concept to practice.
+
+- `recall` cases are never compiled. They need no level and have no stars.
+- Score: 1 if right, 0 if wrong, with `K = 16`. Their difficulty equals the current rating of the concept. Errors with no known concept do not change the rating.
+- The copies stay in the user's data folder. Never send them anywhere, never include them in a results file, and never give them to the assistant unless the learner opens that case.
+- The learner can list and delete them at any time.
+- Checking a project runs its build scripts, so do it only in a trusted workspace.
+- In v0.2, "Shrink" reduces a saved error to the smallest code that still fails, so it becomes a real `fix` case.
 
 ### Levels
 
@@ -128,12 +165,14 @@ The JSON files in `protocol/fixtures/` are the reference. The engine tests that 
 | `rustcd list` | Every case, with its level, status and whether a review is due |
 | `rustcd next` | `{"protocol":1,"case_id":"..."}`, or `null` if nothing is left |
 | `rustcd show <id>` | Story, lesson, code and question, without revealing the answer |
-| `rustcd predict <id> --option <option>` | Whether it was right, and why. `fix` only |
+| `rustcd predict <id> --option <option>` | Whether it was right, and why. `fix` and `recall` |
 | `rustcd start <id> --dir <path>` | Creates the project and returns the file to edit |
 | `rustcd check <id> --dir <path>` | Diagnostics, tests and whether it is solved |
 | `rustcd hint <id> --level <1-3>` | One hint, from vaguest to most direct |
 | `rustcd ask <id> --dir <path>` | Assistant answer. Reads the conversation from stdin |
 | `rustcd solution <id>` | The explained solution. Closes the attempt with a score of 0 |
+| `rustcd capture --dir <project> --file <path> --line <n>` | A preview of the error at that line. With `--save`, stores it |
+| `rustcd errors` | Saved errors. `rustcd errors --delete <id>` removes one |
 | `rustcd profile` | Rating per concept, unlocked level, solved cases and due reviews |
 
 `start` never overwrites existing work, except with `--reset`.
@@ -160,11 +199,12 @@ Example, `check` on code that does not compile:
       "explanation": "The value moved into count on line 7, so it is no longer available on line 8."
     }
   ],
-  "tests": null
+  "tests": null,
+  "stars": null
 }
 ```
 
-When it compiles, `tests` is `{"passed": 1, "failed": 0, "first_failure": null}`. In `solve` cases, `first_failure` is `{"input", "expected", "actual"}`. `solved` is `true` only if every test passes. `code` and `explanation` can be `null`.
+When it compiles, `tests` is `{"passed": 1, "failed": 0, "first_failure": null}`. In `solve` cases, `first_failure` is `{"input", "expected", "actual"}`. `solved` is `true` only if every test passes, and then `stars` is `{"earned", "max", "next_goal"}`. `code` and `explanation` can be `null`.
 
 ## 5. Contract 2: logic and interface
 
@@ -187,8 +227,10 @@ Already in the repository: folder structure, licenses, fixtures, message types, 
 4. **Learning:** `predict`, `hint`, `solution`, `next` and `profile`, with levels and rating. Progress lives in the user's data folder, never in the repo.
 5. **Run `solve` cases:** build in release mode, feed each `io/*.in`, and compare the output with its `.out`, ignoring trailing whitespace.
 6. **Assistant:** `ask` in `rules` mode. In v0.2, `model` mode with `POST http://localhost:11434/api/chat` and `"stream": false`.
-7. **Validator:** `rustcd validate`, for CI. Each `broken.rs` fails with the error code in its `case.toml`, each solution passes its tests, and every case follows the rules below.
-8. **Cases for v0.1:**
+7. **Stars:** clippy, the `avoid` list and the time comparison.
+8. **My errors:** `capture`, `errors` and `recall` cases, plus the **Save this error** action in the editor.
+9. **Validator:** `rustcd validate`, for CI. Each `broken.rs` fails with the error code in its `case.toml`, each solution passes its tests and earns every star, and every case follows the rules below.
+10. **Cases for v0.1:**
 
 | Level | Kind | Cases |
 |---|---|---|
@@ -203,6 +245,7 @@ Already in the repository: folder structure, licenses, fixtures, message types, 
 - Every case has a difficulty, an explanation and three hints. Level 1 also has a lesson.
 - No external dependencies, `build.rs`, procedural macros, `unsafe`, network, files or processes: cases run on other people's computers. A `solve` case only reads stdin and writes stdout.
 - Write original content. Do not copy from Codeforces, Rustlings or any course.
+- Real-world cases (v0.3) are the exception: they come from a bug already fixed in an open source project. Its license must allow it, and `case.toml` records the project, commit and license in `[source]`.
 - A human reads every community case before it is merged.
 
 **Security**
@@ -217,10 +260,11 @@ Already in the repository: folder structure, licenses, fixtures, message types, 
 3. **Home:** level map, rating per concept, today's reviews and the next case.
 4. **`fix` screens:** lesson, prediction, explained error and solved.
 5. **`solve` screens:** statement, examples, and the first failing test with expected and actual output.
-6. **Assistant:** chat inside the case panel. Shows whether `rules` or `model` is answering. The conversation is not saved.
-7. **First run and problems:** missing `cargo` or `rustcd`, loading, errors and empty states.
-8. **Identity:** extension icon and README images.
-9. **Texts:** review lessons, stories and hints so that a beginner understands them.
+6. **Stars and My errors:** stars earned and the goal of the next one, preview before saving an error, `recall` question, and the list of saved errors.
+7. **Assistant:** chat inside the case panel. Shows whether `rules` or `model` is answering. The conversation is not saved.
+8. **First run and problems:** missing `cargo` or `rustcd`, loading, errors and empty states.
+9. **Identity:** extension icon and README images.
+10. **Texts:** review lessons, stories and hints so that a beginner understands them.
 
 **Interface rules**
 
@@ -265,9 +309,9 @@ At the start of each session: update `main`, check open issues and pull requests
 
 ## 12. Releases
 
-- **v0.1:** levels 1 and 2, both kinds of case, rating, assistant in `rules` mode and a `.vsix` on GitHub Releases.
-- **v0.2:** level 3, assistant with a local model, Open VSX (the catalog VSCodium uses), community cases and a weekly round of 5 cases downloaded from GitHub.
-- **v0.3:** levels 4 and 5, a mini project per level that learners publish on their own GitHub, "My errors" (turn an error from your own project into a case) and duels between friends by comparing a results file.
+- **v0.1:** levels 1 and 2, rating, stars, "My errors" with saving and recall, assistant in `rules` mode, and a `.vsix` on GitHub Releases.
+- **v0.2:** level 3, "Shrink" for saved errors, assistant with a local model, Open VSX (the catalog VSCodium uses), community cases and a weekly round of 5 cases downloaded from GitHub.
+- **v0.3:** levels 4 and 5, real-world cases that end with a guided first contribution to an open source project, a mini project per level that learners publish on their own GitHub, and duels between friends by comparing a results file.
 
 Out of scope: accounts, server, online leaderboard, live contests, mobile app and cloud AI.
 
