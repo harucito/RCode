@@ -1,0 +1,28 @@
+{
+  "protocol": 1,
+  "case_id": "matching-gears",
+  "kind": "solve",
+  "title": "Matching gears",
+  "level": 2,
+  "concept": "ownership",
+  "difficulty": 1200,
+  "story": "A clockmaker has a box of gears. Two gears fit together when their teeth add up to exactly T. How many different pairs fit?",
+  "lesson": null,
+  "question": null,
+  "problem": {
+    "input": "The first line has N and T (1 <= N <= 200000, 1 <= T <= 1000000000). The second line has N integers from 1 to 1000000000: the teeth of each gear.",
+    "output": "One integer: the number of pairs of gears whose teeth add up to T. Gears in different positions are different, even with the same number of teeth.",
+    "time_limit_ms": 2000,
+    "examples": [
+      {
+        "input": "5 10\n3 7 5 5 2\n",
+        "output": "2\n"
+      },
+      {
+        "input": "3 4\n2 2 2\n",
+        "output": "3\n"
+      }
+    ]
+  },
+  "code": "use std::io::{self, Read};\n\nfn main() {\n    let mut input = String::new();\n    io::stdin().read_to_string(&mut input).unwrap();\n    let mut numbers = input.split_whitespace().map(|n| n.parse::<u64>().unwrap());\n\n    let count = numbers.next().unwrap();\n    let target = numbers.next().unwrap();\n    let gears: Vec<u64> = numbers.collect();\n\n    // Write your solution here.\n    println!(\"{}\", count + target + gears.len() as u64);\n}\n"
+}

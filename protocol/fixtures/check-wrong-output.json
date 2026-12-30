@@ -1,0 +1,16 @@
+{
+  "protocol": 1,
+  "case_id": "matching-gears",
+  "compiles": true,
+  "solved": false,
+  "diagnostics": [],
+  "tests": {
+    "passed": 0,
+    "failed": 9,
+    "first_failure": {
+      "input": "5 10\n3 7 5 5 2\n",
+      "expected": "2\n",
+      "actual": "20\n"
+    }
+  }
+}

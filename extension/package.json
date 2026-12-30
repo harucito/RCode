@@ -1,7 +1,7 @@
 {
   "name": "rcode",
   "displayName": "RCode",
-  "description": "Aprende Rust resolviendo sus errores",
+  "description": "Learn Rust by solving its errors",
   "version": "0.0.0",
   "private": true,
   "publisher": "rcode",
@@ -17,13 +17,13 @@
     "commands": [
       {
         "command": "rcode.about",
-        "title": "RCode: Acerca de"
+        "title": "RCode: About"
       }
     ]
   },
   "scripts": {
     "build": "tsc -p .",
-    "lint": "eslint src test",
+    "lint": "eslint src shared test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run build && node --test \"dist/test/*.test.js\""

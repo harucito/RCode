@@ -8,7 +8,7 @@ fn main() -> ExitCode {
     let command = std::env::args().nth(1).unwrap_or_default();
     println!(
         "{}",
-        error("internal", &format!("Comando sin implementar: {command:?}"))
+        error("internal", &format!("Command not implemented: {command:?}"))
     );
     ExitCode::FAILURE
 }
@@ -25,7 +25,7 @@ mod tests {
     fn error_has_the_same_shape_as_the_fixture() {
         let fixture: serde_json::Value =
             serde_json::from_str(include_str!("../../protocol/fixtures/error.json")).unwrap();
-        let output = error("case_not_found", "No existe el caso \"no-existe\".");
+        let output = error("case_not_found", "There is no case named \"missing\".");
         assert_eq!(output, fixture);
     }
 }

@@ -1,0 +1,30 @@
+{
+  "protocol": 1,
+  "case_id": "name-tag",
+  "kind": "fix",
+  "title": "Ada's name tag",
+  "level": 2,
+  "concept": "ownership",
+  "difficulty": 1000,
+  "story": "Ada wants a tag with her name and how many letters it has.",
+  "lesson": null,
+  "question": {
+    "text": "Which line will the compiler reject?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Line 7, when calling count"
+      },
+      {
+        "id": "b",
+        "text": "Line 8, when using name again"
+      },
+      {
+        "id": "c",
+        "text": "None, it compiles"
+      }
+    ]
+  },
+  "problem": null,
+  "code": "fn count(name: String) -> usize {\n    name.chars().count()\n}\n\npub fn tag() -> String {\n    let name = String::from(\"Ada\");\n    let letters = count(name);\n    format!(\"{name} has {letters} letters\")\n}\n"
+}

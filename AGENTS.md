@@ -1,298 +1,276 @@
-# RCode: aprende Rust resolviendo sus errores
+# RCode: learn Rust by solving its errors
 
-Extensión open source para VSCodium que enseña Rust a partir de los errores del compilador. Cada lección es un **caso**: código que no compila. La persona predice qué va a fallar, ve el error dibujado sobre el código, lo arregla y vuelve a encontrarse ese error días después, hasta dominarlo.
+Open source VSCodium extension that teaches Rust through compiler errors and Codeforces-style challenges. Learners start with the basics, predict what the compiler will say, fix the code, and climb in rating as the problems get harder.
 
-**Todo es local.** Cada persona tiene en su computador los retos, su progreso, su rating y su propio asistente. No hay servidor, cuentas ni ranking en línea.
+**Everything is local.** Each person has the cases, their progress, their rating and their own assistant on their computer. There is no server, account or online leaderboard.
 
-Dos personas construyen el proyecto en paralelo, cada una con su propio Claude.
+**Everything in this repository and in the app is in English:** interface, cases, code, commits, issues, pull requests and docs. Talk to your human in whatever language they use.
 
-## 1. Antes de empezar: ¿qué agente eres?
+## 1. Before you start: which agent are you?
 
-Si tu humano no te lo dijo, pregúntale. No lo supongas.
+Two people build RCode in parallel, each with their own Claude. If your human has not told you your role, ask. Do not guess.
 
-| | Agente A: Motor | Agente B: Extensión |
+| | Development agent | Design agent |
 |---|---|---|
-| Construye | CLI en Rust, casos, rating y lógica del asistente | Extensión de VSCodium y chat del asistente |
-| Lenguaje | Rust | TypeScript |
-| Carpetas propias | `engine/`, `cases/` | `extension/` |
-| Prefijo de rama | `engine/` | `extension/` |
-| Tareas | Sección 6 | Sección 7 |
+| Human | `harucito` | `JulianRodriguezETH` |
+| Builds | Engine, extension logic, cases, CI | Interface, visual system, learning texts |
+| Languages | Rust, TypeScript | HTML, CSS, TypeScript |
+| Owns | `engine/`, `cases/`, `extension/src/`, `extension/test/`, `.github/` | `design/`, `extension/webview/`, `extension/media/` |
+| Branch prefix | `dev/` | `design/` |
+| Tasks | Section 7 | Section 8 |
 
-Compartidas: `protocol/`, `.github/`, `docs/` y los archivos de la raíz. Un cambio ahí necesita la aprobación de las dos personas.
+Shared: `protocol/`, `extension/shared/`, the config files in `extension/`, and the files in the root. Changes there need approval from both people.
 
-**No edites carpetas del otro agente.** Si necesitas algo de su lado, abre un issue con la etiqueta `para-motor` o `para-extension`.
+**Do not edit the other agent's folders.** If you need something from them, open an issue labelled `for-dev` or `for-design`. One exception: Design may edit the texts in any `case.toml` (title, story, lesson, question, explanation, hints), and Development reviews that they are technically correct.
 
-## 2. Cómo funciona un caso
+**Both humans are learning Rust too.** When you explain your work, use plain words and define each new Rust concept the first time it appears.
 
-1. **Predecir.** Se muestra el código y se pregunta qué dirá el compilador. Todavía no se ve ningún error.
-2. **Ver.** Se compila de verdad y se explica el error sobre las líneas afectadas.
-3. **Arreglar.** La persona edita el archivo. Al guardar, se vuelve a comprobar.
-4. **Repasar.** El caso vuelve a los 1, 3, 7 y 14 días. Si la persona falla la predicción o pide la solución, regresa a 1 día.
+## 2. How learning works
 
-Al cerrar un módulo hay un **miniproyecto** que la persona sube a su propio GitHub.
+### Two kinds of case
 
-### Rating y dificultad
-
-Inspirado en Codeforces, pero local y sin premiar la velocidad.
-
-- Hay un rating por concepto: `ownership`, `borrowing`, `lifetimes` y `types`. Todos empiezan en 800.
-- Cada caso tiene una dificultad entre 800 y 1600.
-- Resultado del intento, de 0 a 1: 0,4 por acertar la predicción más 0,6 por resolverlo, menos 0,1 por cada pista o consulta al asistente (0,3 como máximo). Pedir la solución da 0.
-- Resultado esperado: `1 / (1 + 10^((dificultad - rating) / 400))`.
-- Rating nuevo: `rating + K * (resultado - esperado)`, con `K = 32` la primera vez y `K = 16` en los repasos. Se calcula una sola vez, al cerrar el intento.
-- `next` propone primero los repasos pendientes. Después, en el concepto con menor rating, el caso sin resolver con la dificultad más cercana a `rating + 100`.
-
-### El asistente
-
-Acompaña a la persona mientras resuelve un caso. Tiene dos modos con la misma interfaz:
-
-| Modo | Cómo responde | Requisitos |
+| Kind | What the learner does | Solved when |
 |---|---|---|
-| `rules` (por defecto) | Con las explicaciones y pistas escritas en el caso | Ninguno |
-| `model` (opcional) | Con un modelo de IA que corre en el mismo computador, mediante Ollama | Ollama y un modelo descargado |
+| `fix` | Repairs short code that does not compile | It compiles and its tests pass |
+| `solve` | Writes a program from a problem statement, as on Codeforces | Its output is correct for every test, within the time limit |
 
-- **Guía, no resuelve.** Hace preguntas y señala dónde mirar. No entrega el código corregido.
-- **El compilador decide.** El asistente nunca declara un caso resuelto; eso solo lo dice `check`.
-- **No está disponible antes de la predicción**, para no revelar el error.
-- El modelo recibe el código actual, los diagnósticos reales y las pistas ya vistas. Nunca recibe `solution.rs`.
-- Solo devuelve texto: no ejecuta comandos ni edita archivos.
-- El motor solo se conecta a la dirección local (`127.0.0.1` o `localhost`). No ofrezcas modelos en la nube, aunque Ollama los liste.
-- Si el modelo no responde, vuelve a `rules` y lo indica en `source`.
-- La interfaz avisa de que un modelo local puede equivocarse.
+**`fix` flow**
 
-## 3. Arquitectura
+1. **Learn.** Level 1 cases open with a one-minute lesson and a working example. Later levels have none.
+2. **Predict.** Show the code and ask what the compiler will say. No error is visible yet.
+3. **See.** Compile for real and explain the error on the affected lines.
+4. **Fix.** The learner edits the file. Saving checks it again.
+5. **Review.** The case returns after 1, 3, 7 and 14 days. A wrong prediction, or asking for the solution, sends it back to 1 day.
+
+**`solve` flow:** read the statement and examples, write the program, save to test it. There is no prediction, and solved cases do not come back for review.
+
+### Levels
+
+Basics first, real difficulty later. Difficulty uses the same kind of scale as Codeforces.
+
+| Level | Name | Difficulty | Content |
+|---|---|---|---|
+| 1 | Foundations | 800-900 | Variables, types, functions, structs, `match`. Every case has a lesson |
+| 2 | Ownership | 1000-1200 | Moves, borrowing, mutability. First `solve` cases |
+| 3 | Abstractions | 1300-1500 | Lifetimes, traits, generics, collections |
+| 4 | Challenges | 1600-1900 | Mostly `solve`: algorithms, efficiency, large inputs |
+| 5 | Expert | 2000+ | Several concepts at once, tight time limits |
+
+- A level unlocks when 80% of the previous one is solved.
+- Someone who already knows Rust can skip a level by passing 3 of its hardest cases without help.
+- Never use a concept in a case before a lower level has taught it.
+
+### Rating
+
+- One rating per concept: `basics`, `ownership`, `borrowing`, `lifetimes`, `types`. All start at 800.
+- Score of an attempt, from 0 to 1. `fix`: 0.4 for a correct prediction plus 0.6 for solving it. `solve`: 1 for solving it. Both lose 0.1 per hint or assistant question, up to 0.3. Asking for the solution scores 0.
+- Expected score: `1 / (1 + 10^((difficulty - rating) / 400))`.
+- New rating: `rating + K * (score - expected)`, with `K = 32` on the first attempt and `K = 16` on reviews. Computed once, when the attempt closes.
+- `next` offers due reviews first. Then, among unlocked cases of the lowest-rated concept, the unsolved one whose difficulty is closest to `rating + 100`.
+- Speed never counts.
+
+### The assistant
+
+Helps the learner during a case. Two modes, one interface:
+
+| Mode | How it answers | Needs |
+|---|---|---|
+| `rules` (default) | With the explanations and hints written in the case | Nothing |
+| `model` (optional) | With an AI model on the same computer, through Ollama | Ollama and a downloaded model |
+
+- **It guides, it does not solve.** It asks questions and points at where to look. It never hands over the corrected code.
+- **The compiler and the tests decide.** Only `check` can say that a case is solved.
+- In `fix` cases it is unavailable before the prediction, so it cannot reveal the error.
+- The model receives the current code, the real diagnostics and the hints already seen. It never receives the solution.
+- It only returns text: it runs no commands and edits no files.
+- The engine connects only to the local address (`127.0.0.1` or `localhost`). Do not offer cloud models, even if Ollama lists them.
+- If the model does not answer, fall back to `rules` and say so in `source`.
+- The interface warns that a local model can be wrong.
+
+## 3. Architecture
 
 ```text
-extension/ (TypeScript)  --ejecuta-->  rcode (binario Rust)  --ejecuta-->  cargo
-      ^                                     |
-      +------------ JSON por stdout --------+--opcional-->  modelo local (Ollama)
+extension/webview  <--messages-->  extension/src  --runs-->  rcode (Rust)  --runs-->  cargo
+     (Design)                       (Development)             (Development)
+                                                                  +--optional-->  local model (Ollama)
 ```
 
-- La extensión no analiza Rust ni guarda progreso: solo presenta.
-- El motor no sabe nada del editor: también debe servir desde una terminal.
-- Es una extensión, **no un fork** de VSCodium.
-- Una vez instalado, todo funciona sin internet, sin cuentas y sin telemetría.
+- `extension/webview/` only draws state and reports user actions. It never runs the engine.
+- `extension/src/` runs the engine and turns its answers into state. It stores no progress.
+- The engine knows nothing about the editor: it must also work from a terminal.
+- RCode is an extension, **not a fork** of VSCodium.
+- Once installed, everything works offline, without accounts or telemetry.
 
 ```text
-AGENTS.md  README.md  CONTRIBUTING.md  LICENSE-MIT  LICENSE-APACHE
-engine/              crate del binario `rcode`
-cases/<id>/          case.toml  broken.rs  solution.rs  tests.rs
-protocol/fixtures/   un JSON de ejemplo por cada respuesta
-extension/           package.json  src/  media/
-.github/workflows/   engine.yml  extension.yml
+engine/              crate of the `rcode` binary
+cases/<id>/          case.toml, plus:
+                       fix:   broken.rs   solution.rs  tests.rs
+                       solve: starter.rs  solution.rs  io/01.in  io/01.out ...
+protocol/fixtures/   one example JSON per engine response
+extension/shared/    types for the messages between src and webview
+extension/src/       extension logic
+extension/webview/   interface
+design/              visual system, wireframes and decisions
 ```
 
-## 4. Contrato entre los dos agentes (protocolo v1)
+## 4. Contract 1: engine and extension (protocol v1)
 
-Es lo que permite trabajar en paralelo. Los JSON de `protocol/fixtures/` son la referencia: A prueba que su salida tenga esa forma y B desarrolla contra ellos hasta que el motor exista.
+The JSON files in `protocol/fixtures/` are the reference. The engine tests that its output has that shape.
 
-**Reglas**
+- Each command prints **a single JSON object** to stdout. Logs go to stderr.
+- Exit code `0`: the command worked, even if the learner's code does not compile. Any other code: the tool failed, and the JSON is `{"protocol":1,"error":{"kind":"...","message":"..."}}`.
+- `error.kind`: `cargo_not_found`, `case_not_found`, `case_locked`, `prediction_required`, `workspace_invalid`, `timeout` or `internal`.
+- Lines and columns start at 1, as in rustc. Columns count Unicode characters. The extension converts them to the editor format, which starts at 0 and counts UTF-16 units.
+- Adding an optional field is compatible. Removing or renaming one requires a new `protocol` number.
 
-- Cada comando imprime **un solo objeto JSON** en stdout. Los logs van a stderr.
-- Código de salida `0`: el comando funcionó, aunque el código de la persona no compile. Distinto de `0`: falló la herramienta, y el JSON es `{"protocol":1,"error":{"kind":"...","message":"..."}}`.
-- `error.kind`: `cargo_not_found`, `case_not_found`, `prediction_required`, `workspace_invalid`, `timeout` o `internal`.
-- Líneas y columnas empiezan en 1, como en rustc. Las columnas cuentan caracteres Unicode. B las convierte al formato del editor, que empieza en 0 y cuenta unidades UTF-16.
-- Añadir un campo opcional es compatible. Quitar o renombrar uno exige subir `protocol`.
-
-| Comando | Devuelve |
+| Command | Returns |
 |---|---|
-| `rcode list` | Todos los casos, con estado y si toca repasarlos |
-| `rcode next` | `{"protocol":1,"case_id":"..."}`, o `null` si no queda nada |
-| `rcode show <id>` | Historia, código y pregunta, sin revelar la respuesta |
-| `rcode predict <id> --option <opción>` | Si acertó, y por qué |
-| `rcode start <id> --dir <ruta>` | Crea el proyecto y devuelve la ruta del archivo a editar |
-| `rcode check <id> --dir <ruta>` | Diagnósticos, pruebas y si quedó resuelto |
-| `rcode hint <id> --level <1-3>` | Una pista, de la más vaga a la más directa |
-| `rcode ask <id> --dir <ruta>` | Respuesta del asistente. Lee la conversación por stdin |
-| `rcode solution <id>` | La solución explicada. Cierra el intento con resultado 0 |
-| `rcode profile` | Rating por concepto, casos resueltos y repasos pendientes |
+| `rcode list` | Every case, with its level, status and whether a review is due |
+| `rcode next` | `{"protocol":1,"case_id":"..."}`, or `null` if nothing is left |
+| `rcode show <id>` | Story, lesson, code and question, without revealing the answer |
+| `rcode predict <id> --option <option>` | Whether it was right, and why. `fix` only |
+| `rcode start <id> --dir <path>` | Creates the project and returns the file to edit |
+| `rcode check <id> --dir <path>` | Diagnostics, tests and whether it is solved |
+| `rcode hint <id> --level <1-3>` | One hint, from vaguest to most direct |
+| `rcode ask <id> --dir <path>` | Assistant answer. Reads the conversation from stdin |
+| `rcode solution <id>` | The explained solution. Closes the attempt with a score of 0 |
+| `rcode profile` | Rating per concept, unlocked level, solved cases and due reviews |
 
-`start` nunca sobrescribe trabajo existente, salvo con `--reset`.
+`start` never overwrites existing work, except with `--reset`.
 
-Respuesta de `show`:
+`list` and `show` never include the error code of a case that has not been predicted, and its `id`, title and story must not hint at it. `predict` returns it in `error_code`.
 
-```json
-{
-  "protocol": 1,
-  "case_id": "ficha-de-ada",
-  "title": "La ficha de Ada",
-  "concept": "ownership",
-  "difficulty": 800,
-  "story": "Ada quiere una ficha con su nombre y cuántas letras tiene.",
-  "code": "fn contar(nombre: String) -> usize { ... }",
-  "question": {
-    "text": "¿Qué línea va a rechazar el compilador?",
-    "options": [
-      { "id": "a", "text": "La 7, al llamar a contar" },
-      { "id": "b", "text": "La 8, al usar nombre otra vez" },
-      { "id": "c", "text": "Ninguna, compila bien" }
-    ]
-  }
-}
-```
-
-`show` y `list` no incluyen el código de error de un caso sin predecir, y el `id`, el título y la historia tampoco lo insinúan. `predict` ya lo devuelve en `error_code`.
-
-Respuesta de `check` cuando no compila:
+Example, `check` on code that does not compile:
 
 ```json
 {
   "protocol": 1,
-  "case_id": "ficha-de-ada",
+  "case_id": "name-tag",
   "compiles": false,
   "solved": false,
   "diagnostics": [
     {
       "level": "error",
       "code": "E0382",
-      "message": "borrow of moved value: `nombre`",
+      "message": "borrow of moved value: `name`",
       "spans": [
-        { "file": "src/lib.rs", "line_start": 7, "column_start": 25, "line_end": 7, "column_end": 31, "is_primary": false, "label": "value moved here" },
-        { "file": "src/lib.rs", "line_start": 8, "column_start": 15, "line_end": 8, "column_end": 21, "is_primary": true, "label": "value borrowed here after move" }
+        { "file": "src/lib.rs", "line_start": 7, "column_start": 25, "line_end": 7, "column_end": 29, "is_primary": false, "label": "value moved here" },
+        { "file": "src/lib.rs", "line_start": 8, "column_start": 15, "line_end": 8, "column_end": 19, "is_primary": true, "label": "value borrowed here after move" }
       ],
-      "explanation": "El valor pasó a contar en la línea 7 y ya no está disponible en la 8."
+      "explanation": "The value moved into count on line 7, so it is no longer available on line 8."
     }
   ],
   "tests": null
 }
 ```
 
-Si compila, `tests` es `{"passed": 1, "failed": 0}`. `solved` es `true` solo si compila y pasan todas las pruebas. `code` y `explanation` pueden ser `null`.
+When it compiles, `tests` is `{"passed": 1, "failed": 0, "first_failure": null}`. In `solve` cases, `first_failure` is `{"input", "expected", "actual"}`. `solved` is `true` only if every test passes. `code` and `explanation` can be `null`.
 
-Entrada de `ask`, por stdin:
+## 5. Contract 2: logic and interface
 
-```json
-{ "messages": [{ "role": "user", "content": "¿Por qué no puedo usar nombre en la línea 8?" }] }
-```
+`extension/shared/messages.ts` defines two types:
 
-Respuesta de `ask`:
+- `ViewState`: everything the webview needs to draw a screen. Development sends it.
+- `UserAction`: what the learner did. Design sends it.
 
-```json
-{
-  "protocol": 1,
-  "case_id": "ficha-de-ada",
-  "source": "rules",
-  "reply": "Mira la firma de contar: ¿recibe el nombre prestado o se lo queda?"
-}
-```
+The webview is a function of the last `ViewState` received. This lets Design build every screen with example states, without waiting for the engine or opening VSCodium.
 
-Respuesta de `profile`:
+## 6. Shared base
 
-```json
-{
-  "protocol": 1,
-  "ratings": { "ownership": 816, "borrowing": 800, "lifetimes": 800, "types": 800 },
-  "solved": 1,
-  "due_today": 0
-}
-```
+Already in the repository: folder structure, licenses, fixtures, message types, CI and three example cases (`visit-counter`, `name-tag`, `matching-gears`). Both agents can start now.
 
-## 5. Fase 0: base común (antes de separarse)
+## 7. Development agent
 
-La hace **A** en un único PR y la revisa **B**:
+1. **Read:** `list` and `show` from `cases/`.
+2. **Run `fix` cases:** `start` and `check`. Use `cargo check --message-format=json`, keep messages with `reason == "compiler-message"` and, if it compiles, run the tests with a time limit.
+3. **Extension client:** one module that runs `rcode`, validates the JSON and has a `mock` mode that reads the fixtures. Sidebar list, file opening, diagnostics and check on save.
+4. **Learning:** `predict`, `hint`, `solution`, `next` and `profile`, with levels and rating. Progress lives in the user's data folder, never in the repo.
+5. **Run `solve` cases:** build in release mode, feed each `io/*.in`, and compare the output with its `.out`, ignoring trailing whitespace.
+6. **Assistant:** `ask` in `rules` mode. In v0.2, `model` mode with `POST http://localhost:11434/api/chat` and `"stream": false`.
+7. **Validator:** `rcode validate`, for CI. Each `broken.rs` fails with the error code in its `case.toml`, each solution passes its tests, and every case follows the rules below.
+8. **Cases for v0.1:**
 
-- [ ] Estructura de carpetas, licencias, README y CONTRIBUTING iniciales.
-- [ ] Un fixture por comando, uno de error y uno de `check` resuelto.
-- [ ] Workflows de CI para `engine/` y `extension/`.
-
-Al fusionarlo, los dos trabajan a la vez.
-
-## 6. Agente A: Motor
-
-1. **Lectura:** `list` y `show` desde `cases/`.
-2. **Ejecución:** `start` y `check`. Usa `cargo check --message-format=json`, conserva los mensajes con `reason == "compiler-message"` y, si compila, ejecuta las pruebas. Aplica un límite de tiempo.
-3. **Aprendizaje:** `predict`, `hint`, `solution`, `next` y `profile`, con el rating de la sección 2. El progreso se guarda en la carpeta de datos del usuario, nunca en el repo.
-4. **Asistente:** `ask` en modo `rules`. En la v0.2, el modo `model` con `POST http://localhost:11434/api/chat` y `"stream": false`.
-5. **Validador:** `rcode validate`, solo para CI. Comprueba que cada `broken.rs` falle con el código de `case.toml` y que cada `solution.rs` pase `tests.rs`. Rechaza los casos que incumplan las reglas de abajo.
-6. **Contenido:** 10 casos para la v0.1:
-
-| Concepto | Códigos |
-|---|---|
-| `ownership` | E0382, E0505, E0507 |
-| `borrowing` | E0499, E0502, E0596 |
-| `lifetimes` | E0106, E0597 |
-| `types` | E0308, E0277 |
-
-Caso de referencia, `broken.rs` (comprobado con rustc 1.100.1; da E0382):
-
-```rust
-fn contar(nombre: String) -> usize {
-    nombre.chars().count()
-}
-
-pub fn ficha() -> String {
-    let nombre = String::from("Ada");
-    let letras = contar(nombre);
-    format!("{nombre} tiene {letras} letras")
-}
-```
-
-**Reglas de los casos**
-
-- Un caso enseña un solo error, en menos de 30 líneas, con una historia concreta.
-- Sin dependencias externas, `build.rs`, macros procedurales, `unsafe`, red, archivos ni procesos: se ejecutan en el computador de otra persona.
-- Todo caso trae dificultad, explicación y tres pistas. Los de la comunidad entran por PR, y una persona los lee antes de fusionarlos.
-- Redacta contenido original. No copies ejercicios de Rustlings ni de otros cursos.
-
-## 7. Agente B: Extensión
-
-1. **Esqueleto:** extensión que lista los casos en la barra lateral desde los fixtures.
-2. **Cliente:** módulo único que ejecuta `rcode` y valida el JSON. Tiene un modo `mock` que lee fixtures.
-3. **Predecir:** panel con la historia, el código en solo lectura y las opciones.
-4. **Ver y arreglar:** abre el archivo, resalta los `spans` y muestra la explicación junto a la línea. Comprueba al guardar.
-5. **Asistente:** chat dentro del mismo panel del caso, activo después de la predicción. Indica si responde con `rules` o con `model`. La conversación no se guarda al cerrar.
-6. **Progreso:** rating por concepto, casos resueltos y repasos de hoy.
-7. **Primer uso:** si falta `cargo` u `rcode`, explica cómo instalarlo.
-
-**Reglas de la interfaz**
-
-- **No abras el archivo del caso antes de la predicción.** rust-analyzer mostraría el error y arruinaría el ejercicio.
-- Mantén la limpieza de VSCodium: una sola vista en la barra lateral y un panel, sin notificaciones innecesarias.
-- Usa los colores del tema (`--vscode-*`). Todo debe funcionar con teclado, y ningún estado depende solo del color.
-- Usa solo la API pública de VS Code, sin dependencias del Marketplace de Microsoft.
-- Ejecuta el binario con una lista de argumentos, nunca con una cadena de shell. No lo ejecutes en espacios de trabajo sin confianza.
-- Muestra las respuestas del asistente como texto, nunca como HTML sin sanear.
-- El webview lleva una Content Security Policy estricta y no carga recursos remotos.
-
-## 8. Comandos
-
-| | Motor (`engine/`) | Extensión (`extension/`) |
+| Level | Kind | Cases |
 |---|---|---|
-| Formato | `cargo fmt --check` | `npm run format:check` |
+| 1 | `fix` | E0384 immutable variable, E0425 unknown name, E0308 mismatched types, E0061 wrong number of arguments, E0004 incomplete `match`, E0599 missing method |
+| 2 | `fix` | E0382, E0505, E0507 (ownership), E0499, E0502, E0596 (borrowing) |
+| 2 | `solve` | Two problems, at 1000 and 1200 |
+
+**Rules for cases**
+
+- `fix`: one error, under 30 lines, a concrete story.
+- `solve`: statement, input and output format, limits, at least 2 visible examples and 5 tests that include edge cases.
+- Every case has a difficulty, an explanation and three hints. Level 1 also has a lesson.
+- No external dependencies, `build.rs`, procedural macros, `unsafe`, network, files or processes: cases run on other people's computers. A `solve` case only reads stdin and writes stdout.
+- Write original content. Do not copy from Codeforces, Rustlings or any course.
+- A human reads every community case before it is merged.
+
+**Security**
+
+- Run the binary with an argument list, never a shell string. Do not run it in untrusted workspaces.
+- Do not open the case file before the prediction: rust-analyzer would show the error and spoil the exercise.
+
+## 8. Design agent
+
+1. **Preview:** a page that draws the webview with an example of every `ViewState`, in a normal browser, with `npm run preview`.
+2. **Visual system** in `design/`: spacing, type, icons, components and their states.
+3. **Home:** level map, rating per concept, today's reviews and the next case.
+4. **`fix` screens:** lesson, prediction, explained error and solved.
+5. **`solve` screens:** statement, examples, and the first failing test with expected and actual output.
+6. **Assistant:** chat inside the case panel. Shows whether `rules` or `model` is answering. The conversation is not saved.
+7. **First run and problems:** missing `cargo` or `rcode`, loading, errors and empty states.
+8. **Identity:** extension icon and README images.
+9. **Texts:** review lessons, stories and hints so that a beginner understands them.
+
+**Interface rules**
+
+- Keep VSCodium clean: one sidebar view and one panel, no unnecessary notifications.
+- Use the theme colors (`--vscode-*`), so it works in light, dark and high contrast themes.
+- Everything works with the keyboard, and no state depends on color alone.
+- A beginner sees one clear next step on each screen. Level 1 explains; higher levels show less help up front.
+- Celebrate progress without pressure: no countdowns, no streaks lost.
+- Plain HTML, CSS and TypeScript. Discuss any framework with both humans first.
+- Strict Content Security Policy, no remote resources. Show engine and assistant text as text, never as unsanitized HTML.
+
+## 9. Commands
+
+| | Engine (`engine/`) | Extension (`extension/`) |
+|---|---|---|
+| Format | `cargo fmt --check` | `npm run format:check` |
 | Lint | `cargo clippy --all-targets -- -D warnings` | `npm run lint` |
-| Pruebas | `cargo test` | `npm test` |
-| Compilar | `cargo build` | `npm run build` |
+| Test | `cargo test` | `npm test` |
+| Build | `cargo build` | `npm run build` |
 
-B define esos scripts en `package.json`. Ejecuta los de tu lado antes de cada PR.
+Run the ones for the parts you changed before each pull request.
 
-## 9. GitHub
+## 10. GitHub
 
-- `main` siempre funciona y está protegida: solo se entra por PR, con CI en verde.
-- Una rama por tarea: `engine/comando-check`, `extension/panel-prediccion`.
-- Cada PR lo revisa la otra persona. Que sea pequeño y resuelva una sola cosa.
-- Commits con Conventional Commits: `feat(engine): add check command`.
-- Código, commits y nombres en inglés. Interfaz, casos y documentación en español.
-- Los cambios al protocolo van en un PR propio con la etiqueta `contrato`, que actualiza la sección 4 y los fixtures a la vez.
+- `main` always works. Changes arrive by pull request, with CI passing.
+- One branch per task: `dev/check-command`, `design/prediction-screen`.
+- The other person reviews each pull request. Keep it small and about one thing.
+- Conventional Commits: `feat(engine): add check command`, `feat(webview): add prediction screen`.
+- Contract changes go in their own pull request, labelled `contract`, and update this file, the fixtures and the types together.
 
-Al empezar cada sesión: actualiza `main`, revisa los issues y PR abiertos y crea tu rama. Al terminar, deja en el PR qué se hizo, qué falta y qué bloquea al otro agente.
+At the start of each session: update `main`, check open issues and pull requests, and create your branch. At the end, write in the pull request what is done, what is missing and what blocks the other agent.
 
-**Pide permiso a tu humano antes de** fusionar un PR, publicar una versión, cambiar ajustes del repo, borrar ramas o añadir una dependencia. No hagas push directo a `main` ni force push a ramas compartidas. Nunca subas tokens ni claves.
+**Ask your human before** merging a pull request, publishing a release, changing repository settings, deleting branches or adding a dependency. Never push directly to `main` or force push shared branches. Never commit tokens or keys.
 
-## 10. Cuándo está lista una tarea
+## 11. When a task is done
 
-- [ ] Formato, lint y pruebas pasan, y hay pruebas para lo nuevo.
-- [ ] La salida del motor coincide con los fixtures.
-- [ ] Solo se tocaron carpetas propias, o el PR explica por qué no.
-- [ ] Si cambia lo que ve la persona, el PR incluye una captura.
+- [ ] Format, lint and tests pass, and new behavior has tests.
+- [ ] Engine output matches the fixtures.
+- [ ] Only your own folders changed, or the pull request explains why not.
+- [ ] If the interface changed, the pull request has a screenshot in a light and a dark theme.
+- [ ] All text is in English.
 
-## 11. Entregas
+## 12. Releases
 
-- **v0.1:** los 10 casos, el flujo completo, rating por concepto, asistente en modo `rules` y un `.vsix` descargable en GitHub Releases.
-- **v0.2:** asistente con modelo local, publicación en Open VSX (el catálogo que usa VSCodium), casos de la comunidad y ronda semanal de 5 casos que se descarga desde GitHub.
-- **v0.3:** primer miniproyecto, "Mis errores" (convertir un error del proyecto propio en un caso) y duelo entre amigos comparando un archivo de resultados.
+- **v0.1:** levels 1 and 2, both kinds of case, rating, assistant in `rules` mode and a `.vsix` on GitHub Releases.
+- **v0.2:** level 3, assistant with a local model, Open VSX (the catalog VSCodium uses), community cases and a weekly round of 5 cases downloaded from GitHub.
+- **v0.3:** levels 4 and 5, a mini project per level that learners publish on their own GitHub, "My errors" (turn an error from your own project into a case) and duels between friends by comparing a results file.
 
-Fuera de alcance: cuentas, servidor, ranking en línea, concursos en vivo, app móvil e IA en la nube.
+Out of scope: accounts, server, online leaderboard, live contests, mobile app and cloud AI.
 
-## 12. Licencia
+## 13. License
 
-Doble licencia **MIT o Apache-2.0**, a elección de quien lo use. Toda contribución se acepta bajo esos términos.
+Dual licensed under **MIT or Apache-2.0**, at the user's choice. Every contribution is accepted under those terms.

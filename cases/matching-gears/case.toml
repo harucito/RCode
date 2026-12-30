@@ -1,0 +1,17 @@
+id = "matching-gears"
+kind = "solve"
+title = "Matching gears"
+level = 2
+concept = "ownership"
+difficulty = 1200
+time_limit_ms = 2000
+visible_examples = 2
+story = "A clockmaker has a box of gears. Two gears fit together when their teeth add up to exactly T. How many different pairs fit?"
+input = "The first line has N and T (1 <= N <= 200000, 1 <= T <= 1000000000). The second line has N integers from 1 to 1000000000: the teeth of each gear."
+output = "One integer: the number of pairs of gears whose teeth add up to T. Gears in different positions are different, even with the same number of teeth."
+explanation = "Go through the gears once and remember how many of each size you have seen. For each gear, the partners it needs have T minus its teeth. Checking every pair would take about 20 billion steps in the worst case."
+hints = [
+  "For one gear, how many teeth must its partner have?",
+  "Comparing every pair is too slow for 200000 gears. What could you remember from the ones you have already seen?",
+  "A HashMap can store how many times each size has appeared.",
+]

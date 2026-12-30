@@ -1,32 +1,30 @@
 # RCode
 
-Aprende Rust resolviendo sus errores, dentro de VSCodium.
+Learn Rust by solving its errors, inside VSCodium.
 
-Cada reto es un caso con código que no compila:
+- **Start with the basics.** Short lessons, then code that does not compile. Predict what the compiler will say, see the error explained, and fix it.
+- **Then take on real challenges.** Codeforces-style problems that get harder as your rating grows.
+- **Get help without spoilers.** An assistant that guides you but never hands you the answer.
 
-1. **Predices** qué va a decir el compilador.
-2. **Ves** el error explicado sobre el código.
-3. **Lo arreglas** y el compilador comprueba tu solución.
-4. **Lo repasas** días después, hasta dominarlo.
+Everything runs on your computer: no accounts, no server, no telemetry.
 
-Todo funciona en tu computador: sin cuentas, sin servidor y sin telemetría.
+## Status
 
-## Estado
+Under construction. For now the repository has the project base: three example cases, the contracts between the parts, and automated checks. **There is no version to install yet.** The plan is in section 12 of [AGENTS.md](AGENTS.md).
 
-En construcción. Por ahora el repositorio contiene la base del proyecto: el primer reto, el contrato entre el motor y la extensión, y las pruebas automáticas. **Todavía no hay una versión para instalar.** El plan está en la sección 11 de [AGENTS.md](AGENTS.md).
+## Structure
 
-## Estructura
-
-| Carpeta | Contenido |
+| Folder | Content |
 |---|---|
-| `engine/` | Motor en Rust: comprueba el código, guarda el progreso y guía a la persona |
-| `extension/` | Extensión de VSCodium en TypeScript |
-| `cases/` | Los retos |
-| `protocol/` | Ejemplos de los mensajes entre el motor y la extensión |
+| `engine/` | Rust engine: checks code, tracks progress and guides the learner |
+| `extension/` | VSCodium extension in TypeScript |
+| `cases/` | The cases and challenges |
+| `design/` | Visual system and design decisions |
+| `protocol/` | Example messages between the engine and the extension |
 
-## Desarrollo
+## Development
 
-Necesitas [Rust](https://rustup.rs) y Node.js 22.
+You need [Rust](https://rustup.rs) and Node.js 22.
 
 ```sh
 cd engine && cargo test
@@ -36,8 +34,8 @@ cd engine && cargo test
 cd extension && npm ci && npm test
 ```
 
-Para colaborar, lee [CONTRIBUTING.md](CONTRIBUTING.md).
+To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Licencia
+## License
 
-Puedes usar RCode bajo la licencia [MIT](LICENSE-MIT) o la [Apache-2.0](LICENSE-APACHE), la que prefieras.
+Use RCode under the [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) license, whichever you prefer.

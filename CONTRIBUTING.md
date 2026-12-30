@@ -1,25 +1,24 @@
-# Cómo colaborar
+# Contributing
 
-1. Abre un issue antes de un cambio grande.
-2. Crea una rama desde `main`: `engine/...` o `extension/...`.
-3. Ejecuta el formato, el lint y las pruebas de la parte que cambiaste. Los comandos están en la sección 8 de [AGENTS.md](AGENTS.md).
-4. Abre un pull request pequeño, que resuelva una sola cosa. Otra persona lo revisa.
+1. Open an issue before a large change.
+2. Create a branch from `main`: `dev/...` or `design/...`.
+3. Run the format, lint and tests for the part you changed. The commands are in section 9 of [AGENTS.md](AGENTS.md).
+4. Open a small pull request about one thing. Another person reviews it.
 
-El código, los commits y los nombres van en inglés. La interfaz, los retos y la documentación van en español.
+Everything is written in English.
 
-## Proponer un reto
+## Propose a case
 
-Copia `cases/ficha-de-ada/` y cambia sus cuatro archivos:
+Copy an existing case and change its files:
 
-| Archivo | Contenido |
-|---|---|
-| `case.toml` | Historia, pregunta, explicación y tres pistas |
-| `broken.rs` | El código que no compila |
-| `solution.rs` | Una solución correcta |
-| `tests.rs` | Las pruebas que debe pasar la solución. El crate se llama `reto` |
+| Kind | Copy from | Files |
+|---|---|---|
+| `fix`, level 1 with a lesson | `cases/visit-counter/` | `case.toml`, `broken.rs`, `solution.rs`, `tests.rs` |
+| `fix`, level 2 or higher | `cases/name-tag/` | `case.toml`, `broken.rs`, `solution.rs`, `tests.rs` |
+| `solve` | `cases/matching-gears/` | `case.toml`, `starter.rs`, `solution.rs`, `io/` |
 
-Las reglas de los retos están en la sección 6 de [AGENTS.md](AGENTS.md). Escribe contenido original.
+In `tests.rs`, the learner's crate is called `exercise`. The rules for cases are in section 7 of [AGENTS.md](AGENTS.md). Write original content.
 
-## Licencia
+## License
 
-Al contribuir, aceptas que tu aporte se publique bajo MIT o Apache-2.0, a elección de quien lo use.
+By contributing, you agree that your work is published under MIT or Apache-2.0, at the choice of whoever uses it.

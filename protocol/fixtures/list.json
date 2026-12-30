@@ -2,10 +2,32 @@
   "protocol": 1,
   "cases": [
     {
-      "case_id": "ficha-de-ada",
-      "title": "La ficha de Ada",
-      "concept": "ownership",
+      "case_id": "visit-counter",
+      "kind": "fix",
+      "title": "The visit counter",
+      "level": 1,
+      "concept": "basics",
       "difficulty": 800,
+      "status": "solved",
+      "due": false
+    },
+    {
+      "case_id": "name-tag",
+      "kind": "fix",
+      "title": "Ada's name tag",
+      "level": 2,
+      "concept": "ownership",
+      "difficulty": 1000,
+      "status": "new",
+      "due": false
+    },
+    {
+      "case_id": "matching-gears",
+      "kind": "solve",
+      "title": "Matching gears",
+      "level": 2,
+      "concept": "ownership",
+      "difficulty": 1200,
       "status": "new",
       "due": false
     }

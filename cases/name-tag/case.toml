@@ -1,0 +1,24 @@
+id = "name-tag"
+kind = "fix"
+title = "Ada's name tag"
+level = 2
+concept = "ownership"
+difficulty = 1000
+error_code = "E0382"
+story = "Ada wants a tag with her name and how many letters it has."
+explanation = "The value moved into count on line 7, so it is no longer available on line 8."
+hints = [
+  "Look at what happens to name after line 7.",
+  "Check the signature of count: does it borrow the name, or keep it?",
+  "count only needs to read the text, so it can take a reference.",
+]
+
+[question]
+text = "Which line will the compiler reject?"
+answer = "b"
+reason = "Line 7 is valid, but it gives name away to count. The error appears on line 8, when name is used again."
+options = [
+  { id = "a", text = "Line 7, when calling count" },
+  { id = "b", text = "Line 8, when using name again" },
+  { id = "c", text = "None, it compiles" },
+]

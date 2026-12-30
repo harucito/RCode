@@ -1,0 +1,33 @@
+id = "visit-counter"
+kind = "fix"
+title = "The visit counter"
+level = 1
+concept = "basics"
+difficulty = 800
+error_code = "E0384"
+story = "A museum counts its visitors. One person is already inside, and another walks in."
+explanation = "visits was created without mut, so its value cannot change after line 2."
+hints = [
+  "Compare how visits is created with what the next line does to it.",
+  "In Rust, a variable keeps its first value unless you say otherwise.",
+  "One keyword between let and the name allows the value to change.",
+]
+
+[lesson]
+text = "A variable stores a value under a name. You create one with let. By default its value cannot change, which prevents changes by accident. To allow changes, write let mut."
+example = """
+let city = "Bogota"; // never changes
+let mut points = 10; // can change
+points += 5;
+println!("{city}: {points}"); // Bogota: 15
+"""
+
+[question]
+text = "What will the compiler say?"
+answer = "b"
+reason = "Line 2 gives visits its first value. Line 3 tries to change it, and visits was not created with mut."
+options = [
+  { id = "a", text = "Line 2 needs the type of the number" },
+  { id = "b", text = "Line 3 cannot change visits" },
+  { id = "c", text = "Nothing, it compiles" },
+]

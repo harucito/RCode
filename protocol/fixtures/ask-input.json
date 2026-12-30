@@ -2,7 +2,7 @@
   "messages": [
     {
       "role": "user",
-      "content": "¿Por qué no puedo usar nombre en la línea 8?"
+      "content": "Why can't I use name on line 8?"
     }
   ]
 }
