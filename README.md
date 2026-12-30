@@ -1,4 +1,4 @@
-# RCode
+# rustCD
 
 Learn Rust by solving its errors, inside VSCodium.
 
@@ -38,4 +38,4 @@ To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Use RCode under the [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) license, whichever you prefer.
+Use rustCD under the [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) license, whichever you prefer.

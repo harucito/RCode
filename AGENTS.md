@@ -1,4 +1,4 @@
-# RCode: learn Rust by solving its errors
+# rustCD: learn Rust by solving its errors
 
 Open source VSCodium extension that teaches Rust through compiler errors and Codeforces-style challenges. Learners start with the basics, predict what the compiler will say, fix the code, and climb in rating as the problems get harder.
 
@@ -8,7 +8,7 @@ Open source VSCodium extension that teaches Rust through compiler errors and Cod
 
 ## 1. Before you start: which agent are you?
 
-Two people build RCode in parallel, each with their own Claude. If your human has not told you your role, ask. Do not guess.
+Two people build rustCD in parallel, each with their own Claude. If your human has not told you your role, ask. Do not guess.
 
 | | Development agent | Design agent |
 |---|---|---|
@@ -90,7 +90,7 @@ Helps the learner during a case. Two modes, one interface:
 ## 3. Architecture
 
 ```text
-extension/webview  <--messages-->  extension/src  --runs-->  rcode (Rust)  --runs-->  cargo
+extension/webview  <--messages-->  extension/src  --runs-->  rustcd (Rust)  --runs-->  cargo
      (Design)                       (Development)             (Development)
                                                                   +--optional-->  local model (Ollama)
 ```
@@ -98,11 +98,11 @@ extension/webview  <--messages-->  extension/src  --runs-->  rcode (Rust)  --run
 - `extension/webview/` only draws state and reports user actions. It never runs the engine.
 - `extension/src/` runs the engine and turns its answers into state. It stores no progress.
 - The engine knows nothing about the editor: it must also work from a terminal.
-- RCode is an extension, **not a fork** of VSCodium.
+- rustCD is an extension, **not a fork** of VSCodium.
 - Once installed, everything works offline, without accounts or telemetry.
 
 ```text
-engine/              crate of the `rcode` binary
+engine/              crate of the `rustcd` binary
 cases/<id>/          case.toml, plus:
                        fix:   broken.rs   solution.rs  tests.rs
                        solve: starter.rs  solution.rs  io/01.in  io/01.out ...
@@ -125,16 +125,16 @@ The JSON files in `protocol/fixtures/` are the reference. The engine tests that 
 
 | Command | Returns |
 |---|---|
-| `rcode list` | Every case, with its level, status and whether a review is due |
-| `rcode next` | `{"protocol":1,"case_id":"..."}`, or `null` if nothing is left |
-| `rcode show <id>` | Story, lesson, code and question, without revealing the answer |
-| `rcode predict <id> --option <option>` | Whether it was right, and why. `fix` only |
-| `rcode start <id> --dir <path>` | Creates the project and returns the file to edit |
-| `rcode check <id> --dir <path>` | Diagnostics, tests and whether it is solved |
-| `rcode hint <id> --level <1-3>` | One hint, from vaguest to most direct |
-| `rcode ask <id> --dir <path>` | Assistant answer. Reads the conversation from stdin |
-| `rcode solution <id>` | The explained solution. Closes the attempt with a score of 0 |
-| `rcode profile` | Rating per concept, unlocked level, solved cases and due reviews |
+| `rustcd list` | Every case, with its level, status and whether a review is due |
+| `rustcd next` | `{"protocol":1,"case_id":"..."}`, or `null` if nothing is left |
+| `rustcd show <id>` | Story, lesson, code and question, without revealing the answer |
+| `rustcd predict <id> --option <option>` | Whether it was right, and why. `fix` only |
+| `rustcd start <id> --dir <path>` | Creates the project and returns the file to edit |
+| `rustcd check <id> --dir <path>` | Diagnostics, tests and whether it is solved |
+| `rustcd hint <id> --level <1-3>` | One hint, from vaguest to most direct |
+| `rustcd ask <id> --dir <path>` | Assistant answer. Reads the conversation from stdin |
+| `rustcd solution <id>` | The explained solution. Closes the attempt with a score of 0 |
+| `rustcd profile` | Rating per concept, unlocked level, solved cases and due reviews |
 
 `start` never overwrites existing work, except with `--reset`.
 
@@ -183,11 +183,11 @@ Already in the repository: folder structure, licenses, fixtures, message types, 
 
 1. **Read:** `list` and `show` from `cases/`.
 2. **Run `fix` cases:** `start` and `check`. Use `cargo check --message-format=json`, keep messages with `reason == "compiler-message"` and, if it compiles, run the tests with a time limit.
-3. **Extension client:** one module that runs `rcode`, validates the JSON and has a `mock` mode that reads the fixtures. Sidebar list, file opening, diagnostics and check on save.
+3. **Extension client:** one module that runs `rustcd`, validates the JSON and has a `mock` mode that reads the fixtures. Sidebar list, file opening, diagnostics and check on save.
 4. **Learning:** `predict`, `hint`, `solution`, `next` and `profile`, with levels and rating. Progress lives in the user's data folder, never in the repo.
 5. **Run `solve` cases:** build in release mode, feed each `io/*.in`, and compare the output with its `.out`, ignoring trailing whitespace.
 6. **Assistant:** `ask` in `rules` mode. In v0.2, `model` mode with `POST http://localhost:11434/api/chat` and `"stream": false`.
-7. **Validator:** `rcode validate`, for CI. Each `broken.rs` fails with the error code in its `case.toml`, each solution passes its tests, and every case follows the rules below.
+7. **Validator:** `rustcd validate`, for CI. Each `broken.rs` fails with the error code in its `case.toml`, each solution passes its tests, and every case follows the rules below.
 8. **Cases for v0.1:**
 
 | Level | Kind | Cases |
@@ -218,7 +218,7 @@ Already in the repository: folder structure, licenses, fixtures, message types, 
 4. **`fix` screens:** lesson, prediction, explained error and solved.
 5. **`solve` screens:** statement, examples, and the first failing test with expected and actual output.
 6. **Assistant:** chat inside the case panel. Shows whether `rules` or `model` is answering. The conversation is not saved.
-7. **First run and problems:** missing `cargo` or `rcode`, loading, errors and empty states.
+7. **First run and problems:** missing `cargo` or `rustcd`, loading, errors and empty states.
 8. **Identity:** extension icon and README images.
 9. **Texts:** review lessons, stories and hints so that a beginner understands them.
 

@@ -1,10 +1,10 @@
 {
-  "name": "rcode",
-  "displayName": "RCode",
+  "name": "rustcd",
+  "displayName": "rustCD",
   "description": "Learn Rust by solving its errors",
   "version": "0.0.0",
   "private": true,
-  "publisher": "rcode",
+  "publisher": "rustcd",
   "license": "MIT OR Apache-2.0",
   "engines": {
     "vscode": "^1.90.0"
@@ -16,8 +16,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "rcode.about",
-        "title": "RCode: About"
+        "command": "rustcd.about",
+        "title": "rustCD: About"
       }
     ]
   },

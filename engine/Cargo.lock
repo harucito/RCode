@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "rcode"
+name = "rustcd"
 version = "0.0.0"
 dependencies = [
  "serde_json",

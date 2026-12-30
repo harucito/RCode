@@ -84,7 +84,7 @@ export interface ChatMessage {
 /** Everything the webview needs to draw one screen. */
 export type ViewState =
   | { view: "loading" }
-  | { view: "setup"; missing: "cargo" | "rcode" }
+  | { view: "setup"; missing: "cargo" | "rustcd" }
   | { view: "error"; message: string }
   | { view: "home"; cases: CaseSummary[]; profile: Profile; next: string | null }
   | { view: "lesson"; case: CaseDetail }
