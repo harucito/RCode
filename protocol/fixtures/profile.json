@@ -1,0 +1,11 @@
+{
+  "protocol": 1,
+  "ratings": {
+    "ownership": 816,
+    "borrowing": 800,
+    "lifetimes": 800,
+    "types": 800
+  },
+  "solved": 1,
+  "due_today": 0
+}

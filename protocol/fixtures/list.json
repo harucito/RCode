@@ -1,0 +1,13 @@
+{
+  "protocol": 1,
+  "cases": [
+    {
+      "case_id": "ficha-de-ada",
+      "title": "La ficha de Ada",
+      "concept": "ownership",
+      "difficulty": 800,
+      "status": "new",
+      "due": false
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "protocol": 1,
+  "case_id": "ficha-de-ada",
+  "compiles": false,
+  "solved": false,
+  "diagnostics": [
+    {
+      "level": "error",
+      "code": "E0382",
+      "message": "borrow of moved value: `nombre`",
+      "spans": [
+        {
+          "file": "src/lib.rs",
+          "line_start": 7,
+          "column_start": 25,
+          "line_end": 7,
+          "column_end": 31,
+          "is_primary": false,
+          "label": "value moved here"
+        },
+        {
+          "file": "src/lib.rs",
+          "line_start": 8,
+          "column_start": 15,
+          "line_end": 8,
+          "column_end": 21,
+          "is_primary": true,
+          "label": "value borrowed here after move"
+        }
+      ],
+      "explanation": "El valor pasó a contar en la línea 7 y ya no está disponible en la 8."
+    }
+  ],
+  "tests": null
+}

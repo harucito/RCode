@@ -1,0 +1,10 @@
+[package]
+name = "rcode"
+version = "0.0.0"
+edition = "2024"
+description = "Motor de RCode: aprende Rust resolviendo sus errores"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+serde_json = "1"

@@ -1,0 +1,6 @@
+{
+  "protocol": 1,
+  "case_id": "ficha-de-ada",
+  "code": "fn contar(nombre: &str) -> usize {\n    nombre.chars().count()\n}\n\npub fn ficha() -> String {\n    let nombre = String::from(\"Ada\");\n    let letras = contar(&nombre);\n    format!(\"{nombre} tiene {letras} letras\")\n}\n",
+  "explanation": "contar solo necesita leer el texto, así que recibe una referencia y nombre sigue disponible."
+}

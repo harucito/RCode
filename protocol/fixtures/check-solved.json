@@ -1,0 +1,11 @@
+{
+  "protocol": 1,
+  "case_id": "ficha-de-ada",
+  "compiles": true,
+  "solved": true,
+  "diagnostics": [],
+  "tests": {
+    "passed": 1,
+    "failed": 0
+  }
+}

@@ -1,0 +1,22 @@
+id = "ficha-de-ada"
+title = "La ficha de Ada"
+concept = "ownership"
+difficulty = 800
+error_code = "E0382"
+story = "Ada quiere una ficha con su nombre y cuántas letras tiene."
+explanation = "El valor pasó a contar en la línea 7 y ya no está disponible en la 8."
+hints = [
+  "Mira qué le pasa a nombre después de la línea 7.",
+  "Fíjate en la firma de contar: ¿recibe el nombre prestado o se lo queda?",
+  "contar solo necesita leer el texto. Puede recibir una referencia.",
+]
+
+[question]
+text = "¿Qué línea va a rechazar el compilador?"
+answer = "b"
+reason = "La línea 7 es válida, pero entrega nombre a contar. El error aparece en la 8, al intentar usarlo otra vez."
+options = [
+  { id = "a", text = "La 7, al llamar a contar" },
+  { id = "b", text = "La 8, al usar nombre otra vez" },
+  { id = "c", text = "Ninguna, compila bien" },
+]

@@ -1,0 +1,7 @@
+{
+  "protocol": 1,
+  "error": {
+    "kind": "case_not_found",
+    "message": "No existe el caso \"no-existe\"."
+  }
+}
