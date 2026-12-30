@@ -1,11 +1,17 @@
 {
   "protocol": 1,
-  "case_id": "ficha-de-ada",
+  "case_id": "name-tag",
   "compiles": true,
   "solved": true,
   "diagnostics": [],
   "tests": {
     "passed": 1,
-    "failed": 0
+    "failed": 0,
+    "first_failure": null
+  },
+  "stars": {
+    "earned": 1,
+    "max": 2,
+    "next_goal": "Solve it without making a second copy of the name."
   }
 }

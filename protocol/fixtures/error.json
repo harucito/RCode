@@ -2,6 +2,6 @@
   "protocol": 1,
   "error": {
     "kind": "case_not_found",
-    "message": "No existe el caso \"no-existe\"."
+    "message": "There is no case named \"missing\"."
   }
 }

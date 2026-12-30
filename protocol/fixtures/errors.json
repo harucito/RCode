@@ -1,0 +1,13 @@
+{
+  "protocol": 1,
+  "errors": [
+    {
+      "case_id": "mine-1",
+      "error_code": "E0502",
+      "concept": "borrowing",
+      "file": "src/game.rs",
+      "saved_on": "2026-12-30",
+      "due": true
+    }
+  ]
+}

@@ -1,11 +1,13 @@
 {
   "protocol": 1,
   "ratings": {
-    "ownership": 816,
+    "basics": 816,
+    "ownership": 800,
     "borrowing": 800,
     "lifetimes": 800,
     "types": 800
   },
+  "unlocked_level": 1,
   "solved": 1,
   "due_today": 0
 }

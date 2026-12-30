@@ -1,0 +1,11 @@
+{
+  "protocol": 1,
+  "error_id": null,
+  "saved": false,
+  "error_code": "E0502",
+  "message": "cannot borrow `*scores` as mutable because it is also borrowed as immutable",
+  "concept": "borrowing",
+  "file": "src/game.rs",
+  "line": 42,
+  "code": "fn add_bonus(scores: &mut Vec<u32>) {\n    for score in scores.iter() {\n        scores.push(score / 10);\n    }\n}\n"
+}

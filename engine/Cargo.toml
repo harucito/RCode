@@ -1,8 +1,8 @@
 [package]
-name = "rcode"
+name = "rustcd"
 version = "0.0.0"
 edition = "2024"
-description = "Motor de RCode: aprende Rust resolviendo sus errores"
+description = "rustCD engine: learn Rust by solving its errors"
 license = "MIT OR Apache-2.0"
 publish = false
 

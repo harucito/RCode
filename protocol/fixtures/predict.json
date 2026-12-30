@@ -1,8 +1,8 @@
 {
   "protocol": 1,
-  "case_id": "ficha-de-ada",
+  "case_id": "name-tag",
   "correct": true,
   "answer": "b",
-  "reason": "La línea 7 es válida, pero entrega nombre a contar. El error aparece en la 8, al intentar usarlo otra vez.",
+  "reason": "Line 7 is valid, but it gives name away to count. The error appears on line 8, when name is used again.",
   "error_code": "E0382"
 }

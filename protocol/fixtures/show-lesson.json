@@ -1,0 +1,33 @@
+{
+  "protocol": 1,
+  "case_id": "visit-counter",
+  "kind": "fix",
+  "title": "The visit counter",
+  "level": 1,
+  "concept": "basics",
+  "difficulty": 800,
+  "story": "A museum counts its visitors. One person is already inside, and another walks in.",
+  "lesson": {
+    "text": "A variable stores a value under a name. You create one with let. By default its value cannot change, which prevents changes by accident. To allow changes, write let mut.",
+    "example": "let city = \"Bogota\"; // never changes\nlet mut points = 10; // can change\npoints += 5;\nprintln!(\"{city}: {points}\"); // Bogota: 15\n"
+  },
+  "question": {
+    "text": "What will the compiler say?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Line 2 needs the type of the number"
+      },
+      {
+        "id": "b",
+        "text": "Line 3 cannot change visits"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, it compiles"
+      }
+    ]
+  },
+  "problem": null,
+  "code": "pub fn count_visits() -> u32 {\n    let visits = 1;\n    visits += 1;\n    visits\n}\n"
+}

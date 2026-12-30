@@ -1,0 +1,30 @@
+{
+  "protocol": 1,
+  "case_id": "mine-1",
+  "kind": "recall",
+  "title": "From src/game.rs",
+  "level": null,
+  "concept": "borrowing",
+  "difficulty": 800,
+  "story": "You saved this error from your own project.",
+  "lesson": null,
+  "question": {
+    "text": "Which error did this code have?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It changes a list while reading it"
+      },
+      {
+        "id": "b",
+        "text": "It uses a value after giving it away"
+      },
+      {
+        "id": "c",
+        "text": "It changes a variable that is not mutable"
+      }
+    ]
+  },
+  "problem": null,
+  "code": "fn add_bonus(scores: &mut Vec<u32>) {\n    for score in scores.iter() {\n        scores.push(score / 10);\n    }\n}\n"
+}

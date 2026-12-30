@@ -1,1 +1,1 @@
-# Iconos y recursos de la extensión
+# Icons and extension assets (Design)

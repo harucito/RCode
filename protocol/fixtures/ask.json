@@ -1,6 +1,6 @@
 {
   "protocol": 1,
-  "case_id": "ficha-de-ada",
+  "case_id": "name-tag",
   "source": "rules",
-  "reply": "Mira la firma de contar: ¿recibe el nombre prestado o se lo queda?"
+  "reply": "Check the signature of count: does it borrow the name, or keep it?"
 }
